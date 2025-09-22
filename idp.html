@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Waste Recycling | Official Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body { margin:0; font-family:'Roboto', sans-serif; background:#121212; color:#e0e0e0; line-height:1.6; }
+    a { text-decoration:none; color:inherit; }
+    header { background:#1a1a1a; color:#fff; padding:15px 20px; position:sticky; top:0; z-index:1000; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:1.5rem; font-weight:700; }
+    nav a { margin-left:20px; font-weight:500; color:#fff; transition:color 0.3s; }
+    nav a:hover { color:#f1c40f; }
+    .btnLogin-popup { background:#f1c40f; color:#1a1a1a; padding:7px 15px; border-radius:5px; font-weight:600; }
+    .hero { background:linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1581090700227-44ed9450aaf5?fit=crop&w=1600&q=80') center/cover no-repeat; color:#fff; text-align:center; padding:80px 20px; }
+    .hero h2 { font-size:2rem; margin-bottom:10px; }
+    .hero p { font-size:1.1rem; margin-bottom:20px; }
+    .hero .btn { background:#f1c40f; color:#1a1a1a; padding:10px 25px; border-radius:5px; font-weight:600; }
+    section { max-width:900px; margin:30px auto; background:#1e1e1e; padding:30px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.5); color:#e0e0e0; }
+    section h2 { color:#f1c40f; margin-bottom:20px; }
+    ul { padding-left:20px; }
+    ul li a { color:#f1c40f; font-weight:500; cursor:pointer; }
+    .result-item { padding:12px; border:1px solid #333; border-radius:6px; margin-bottom:10px; background:#2a2a2a; }
+    .info-card { background:#2a2a2a; padding:20px; margin-bottom:20px; border-left:5px solid #f1c40f; border-radius:8px; }
+    form input, form textarea, form button { width:100%; max-width:400px; padding:10px; margin:10px 0; border:1px solid #555; border-radius:5px; font-size:1rem; background:#1e1e1e; color:#e0e0e0; }
+    form button { background:#f1c40f; color:#1a1a1a; border:none; cursor:pointer; transition:0.3s; }
+    form button:hover { background:#d4ac0d; }
+    footer { text-align:center; background:#1a1a1a; color:#e0e0e0; padding:20px; margin-top:30px; font-size:0.9rem; }
+    .wrapper { position:fixed; top:50%; left:50%; transform:translate(-50%, -50%) scale(0); width:420px; background:#1e1e1e; padding:25px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.7); z-index:2000; transition:0.3s ease-in-out; color:#e0e0e0; }
+    .wrapper.active-popup { transform:translate(-50%, -50%) scale(1); }
+    .icon-close { position:absolute; top:12px; right:15px; font-size:22px; cursor:pointer; color:#f1c40f; }
+    .form-box { display:none; }
+    .form-box.active { display:block; }
+    .form-box h2 { text-align:center; margin-bottom:20px; color:#f1c40f; }
+    .login-link, .signup-link { color:#f1c40f; font-weight:600; cursor:pointer; }
+    #map { width:100%; height:400px; margin-top:20px; border-radius:10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>E-Waste Recycling</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#how">How It Works</a>
+      <a href="#find">Find Drop-off</a>
+      <a href="#resources">Resources</a>
+      <a href="#partner">Partner</a>
+      <a href="#" class="btnLogin-popup">Login / Sign Up</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <h2>Recycle Your E-Waste Safely</h2>
+    <p>Contribute to a cleaner planet by responsibly disposing of electronics.</p>
+    <a href="#find" class="btn">Find a Drop-off</a>
+  </section>
+
+  <section id="how">
+    <h2>How It Works</h2>
+    <div class="info-card"><strong>Step 1:</strong> Locate a certified drop-off center in your city.</div>
+    <div class="info-card"><strong>Step 2:</strong> Bring your old or broken electronics for safe disposal.</div>
+    <div class="info-card"><strong>Step 3:</strong> Our team ensures devices are recycled, refurbished, or disposed of responsibly.</div>
+    <div class="info-card"><strong>Why It Matters:</strong> Electronics contain hazardous materials like lead and mercury. Recycling reduces pollution and conserves resources.</div>
+  </section>
+
+  <section id="find">
+    <h2>Find a Drop-off Location</h2>
+    <form id="searchForm">
+      <input type="text" id="locationInput" placeholder="Enter City or PIN" required>
+      <button type="submit">Search</button>
+    </form>
+    <div id="map"></div>
+    <div class="results" id="results"></div>
+  </section>
+
+  <section id="resources">
+    <h2>Resources</h2>
+    <ul>
+      <li><a onclick="showTopic('guidelines')">E-Waste Guidelines</a></li>
+      <li><a onclick="showTopic('policies')">Government Recycling Policies</a></li>
+      <li><a onclick="showTopic('disposal')">Tips for Safe Disposal</a></li>
+      <li><a onclick="showTopic('benefits')">Benefits of Recycling Electronics</a></li>
+    </ul>
+    <div id="topicContent" class="info-card" style="display:none; margin-top:20px;"></div>
+  </section>
+
+  <section id="partner">
+    <h2>Partner with Us</h2>
+    <p>Organizations can join our initiative to responsibly recycle electronic waste and make a positive impact.</p>
+    <form id="partnerForm">
+      <input type="text" placeholder="Organization Name" required>
+      <input type="email" placeholder="Email" required>
+      <textarea placeholder="Message"></textarea>
+      <button type="submit">Submit</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 E-Waste Recycling Project | Contact: info@ewaste.org</p>
+  </footer>
+
+  <!-- Login/Signup Modal -->
+  <div class="wrapper">
+    <span class="icon-close">&times;</span>
+    <div class="form-box login active">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+        <p>Don't have an account? <a href="#" class="signup-link">Sign Up</a></p>
+      </form>
+    </div>
+    <div class="form-box signup">
+      <h2>Sign Up</h2>
+      <form id="signupForm">
+        <input type="text" placeholder="Full Name" required>
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <button type="submit">Sign Up</button>
+        <p>Already have an account? <a href="#" class="login-link">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const centers = [
+      { city: 'Delhi', name: 'GreenTech Recycler', address: '123 Eco Lane, Delhi', lat: 28.6139, lng: 77.2090 },
+      { city: 'Mumbai', name: 'EcoDrop Center', address: '45 Marine Drive, Mumbai', lat: 19.0760, lng: 72.8777 },
+      { city: 'Bangalore', name: 'ReUse Hub', address: '78 MG Road, Bangalore', lat: 12.9716, lng: 77.5946 },
+      { city: 'Visakhapatnam', name: 'Tech Recycle Center', address: '123 Beach Road, Visakhapatnam', lat: 17.6868, lng: 83.2185 },
+      { city: 'Vijayawada', name: 'Green Electronics Hub', address: '456 MG Road, Vijayawada', lat: 16.5062, lng: 80.6480 },
+      { city: 'Guntur', name: 'E-Waste Disposal Point', address: '789 Main Street, Guntur', lat: 16.3067, lng: 80.4365 },
+      { city: 'Kuchipudi', name: 'Kuchipudi Recycle Center', address: 'Near Kuchipudi Temple, Krishna District', lat: 16.2326, lng: 80.9932 }
+    ];
+
+    const map = L.map('map').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    let markers = [];
+    function addMarkers(list){
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+      if(list.length === 0) return;
+      const group = [];
+      list.forEach(c => {
+        const m = L.marker([c.lat, c.lng]).addTo(map)
+          .bindPopup(`<b>${c.name}</b><br>${c.address} (${c.city})`);
+        markers.push(m);
+        group.push([c.lat, c.lng]);
+      });
+      map.fitBounds(group, {padding:[50,50]});
+    }
+    addMarkers(centers);
+
+    // Expanded Resource Topics
+    function showTopic(topic) {
+      const contentDiv = document.getElementById('topicContent');
+      let content = '';
+      switch(topic) {
+        case 'guidelines':
+          content = `<h3>E-Waste Guidelines</h3>
+            <p>Electronic waste includes discarded computers, phones, and televisions. Guidelines aim to minimize hazards and protect health by regulating how waste is collected, stored, and processed.</p>
+            <p>Segregation at source and authorized recycling are key steps. Producers must set up take-back programs and transparent tracking systems.</p>
+            <ul>
+              <li>Separate e-waste from regular trash</li>
+              <li>Use authorized recyclers only</li>
+              <li>Producers must run take-back schemes</li>
+              <li>Maintain transparent records</li>
+            </ul>`;
+          break;
+        case 'policies':
+          content = `<h3>Government Recycling Policies</h3>
+            <p>Governments enforce laws like Extended Producer Responsibility (EPR) to make producers accountable for end-of-life disposal. Many countries have strict collection and recycling targets.</p>
+            <p>For example, India enforces E-Waste Rules, the EU applies the WEEE Directive, and U.S. states have local recycling laws. Incentives and penalties ensure compliance.</p>
+            <ul>
+              <li>Mandatory collection targets</li>
+              <li>Penalties for illegal dumping</li>
+              <li>Incentives for reuse and recycling</li>
+              <li>Certified centers required</li>
+            </ul>`;
+          break;
+        case 'disposal':
+          content = `<h3>Tips for Safe Disposal</h3>
+            <p>Improper disposal can release harmful chemicals. Safe disposal protects health and prevents pollution.</p>
+            <p>Delete data before recycling, remove batteries for separate recycling, and never burn electronics.</p>
+            <ul>
+              <li>Erase personal data</li>
+              <li>Remove and recycle batteries separately</li>
+              <li>Never burn or landfill electronics</li>
+              <li>Use official drop-off centers</li>
+            </ul>`;
+          break;
+        case 'benefits':
+          content = `<h3>Benefits of Recycling Electronics</h3>
+            <p>Recycling prevents pollution and recovers valuable metals like copper and gold. It also reduces mining demand and landfill waste.</p>
+            <p>It creates jobs, conserves resources, and lowers greenhouse emissions, building a sustainable economy.</p>
+            <ul>
+              <li>Reduces pollution and health risks</li>
+              <li>Recovers valuable metals</li>
+              <li>Conserves resources and energy</li>
+              <li>Supports green jobs</li>
+            </ul>`;
+          break;
+      }
+      contentDiv.innerHTML = content;
+      contentDiv.style.display = 'block';
+      contentDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Auth + Forms
+    document.addEventListener('DOMContentLoaded', function() {
+      const wrapper = document.querySelector(".wrapper");
+      const loginFormBox = document.querySelector(".form-box.login");
+      const signupFormBox = document.querySelector(".form-box.signup");
+      const loginLink = document.querySelector(".login-link");
+      const signupLink = document.querySelector(".signup-link");
+      const btnPopup = document.querySelector(".btnLogin-popup");
+      const iconClose = document.querySelector(".icon-close");
+
+      signupLink?.addEventListener("click", e => {
+        e.preventDefault(); loginFormBox.classList.remove("active"); signupFormBox.classList.add("active");
+      });
+      loginLink?.addEventListener("click", e => {
+        e.preventDefault(); signupFormBox.classList.remove("active"); loginFormBox.classList.add("active");
+      });
+      btnPopup?.addEventListener("click", () => wrapper.classList.add("active-popup"));
+      iconClose?.addEventListener("click", () => wrapper.classList.remove("active-popup"));
+
+      document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault(); sessionStorage.setItem('loggedIn','true');
+        wrapper.classList.remove('active-popup'); alert('Login successful!');
+      });
+      document.getElementById('signupForm').addEventListener('submit', e => {
+        e.preventDefault(); sessionStorage.setItem('loggedIn','true');
+        wrapper.classList.remove('active-popup'); alert('Sign-Up successful!');
+      });
+
+      document.getElementById('searchForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if(sessionStorage.getItem('loggedIn') !== 'true') {
+          alert('Please login to access search!'); wrapper.classList.add('active-popup'); return;
+        }
+        const input = document.getElementById('locationInput').value.toLowerCase();
+        const filtered = centers.filter(c => c.city.toLowerCase().includes(input));
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = '';
+        if(filtered.length > 0){
+          filtered.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'result-item';
+            div.innerHTML = `<strong>${c.name}</strong><br>${c.address} (${c.city})`;
+            resultsDiv.appendChild(div);
+          });
+          addMarkers(filtered);
+        } else {
+          resultsDiv.innerHTML = '<p>No centers found in your area.</p>'; addMarkers([]);
+        }
+      });
+
+      document.getElementById('partnerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if(sessionStorage.getItem('loggedIn') !== 'true') {
+          alert('Please login to submit!'); wrapper.classList.add('active-popup'); return;
+        }
+        alert('Partnership request submitted successfully!');
+      });
+    });
+  </script>
+</body>
+</html>
